@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { pitchName } from '../../core/model/pitch';
+import { pitchColorVar } from '../pitchColor';
 import type { NoteBlock } from '../Stage/geometry';
 import { DEFAULT_GEOMETRY, nowLineY } from '../Stage/timeToY';
 import { keepSpaced } from './collide';
@@ -94,8 +95,16 @@ export function History({ notes, paused, contentToken }: HistoryProps) {
           return (
             <div
               key={`${row.note}-${row.start}`}
+              data-testid="history-row"
               className={index === 0 ? `${styles.row} ${styles.current}` : styles.row}
-              style={{ transform: `translateY(${row.offsetPx}px)` }}
+              // The row names which colour it is; the stylesheet decides how to
+              // wear it. Same pitch class as the falling block, by construction.
+              style={
+                {
+                  transform: `translateY(${row.offsetPx}px)`,
+                  '--row-color': `var(${pitchColorVar(row.note)})`,
+                } as React.CSSProperties
+              }
             >
               <div className={styles.en} data-testid="history-en">
                 {name.en}

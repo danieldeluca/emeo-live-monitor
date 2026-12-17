@@ -11,10 +11,11 @@ interface HeaderProps {
   paused: boolean;
   onTogglePause: () => void;
   onClear: () => void;
+  onExport: () => void;
 }
 
 export function Header({
-  state, onConnect, onDisconnect, onChoosePort, paused, onTogglePause, onClear,
+  state, onConnect, onDisconnect, onChoosePort, paused, onTogglePause, onClear, onExport,
 }: HeaderProps) {
   const { t } = useTranslation();
 
@@ -66,6 +67,9 @@ export function Header({
       </button>
       <button className={styles.button} onClick={onClear}>
         {t('controls.clear')}
+      </button>
+      <button className={styles.button} onClick={onExport}>
+        {t('controls.export')}
       </button>
     </header>
   );

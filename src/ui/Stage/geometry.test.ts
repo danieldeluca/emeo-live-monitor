@@ -1,5 +1,6 @@
 import { DEFAULT_GEOMETRY } from './timeToY';
-import { breathToX, meterFillHeight, noteRect, pitchToX } from './geometry';
+import { breathToX, meterFillHeight, noteRect, pitchToX, readTokens } from './geometry';
+import { PITCH_CLASS_COLOR_VARS } from '../pitchColor';
 
 const geometry = { height: 1000, ...DEFAULT_GEOMETRY };
 const layout = { width: 600, pitchMin: 48, pitchMax: 84 };
@@ -74,5 +75,22 @@ describe('noteRect', () => {
   it('gives a just-started note a minimum visible height', () => {
     const rect = noteRect({ note: 66, start: 5000, end: null }, 5000, geometry, layout);
     expect(rect.h).toBeGreaterThan(0);
+  });
+});
+
+describe('readTokens — pitch-class palette', () => {
+  it('resolves all twelve pitch-class colours in pitch-class order', () => {
+    const el = document.createElement('div');
+    PITCH_CLASS_COLOR_VARS.forEach((name, i) => {
+      el.style.setProperty(name, `rgb(${i}, ${i}, ${i})`);
+    });
+    document.body.appendChild(el);
+
+    // Order matters: index i must be pitch class i, or every note draws in
+    // the wrong colour.
+    expect(readTokens(el).pitchClasses).toEqual(
+      PITCH_CLASS_COLOR_VARS.map((_, i) => `rgb(${i}, ${i}, ${i})`),
+    );
+    el.remove();
   });
 });

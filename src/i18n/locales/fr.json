@@ -1,5 +1,7 @@
 {
-  "app": { "title": "EMEO Live Monitor" },
+  "app": {
+    "title": "EMEO Live Monitor"
+  },
   "connection": {
     "connect": "Connecter",
     "disconnect": "Déconnecter",
@@ -23,8 +25,16 @@
     "outOf": "sur {{max}}",
     "detecting": "Soufflez dans l'EMEO pour détecter le contrôle de souffle"
   },
-  "notes": { "label": "Note", "now": "Maintenant" },
-  "controls": { "pause": "Pause", "resume": "Reprendre", "clear": "Effacer" },
+  "notes": {
+    "label": "Note",
+    "now": "Maintenant"
+  },
+  "controls": {
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "clear": "Effacer",
+    "export": "Exporter le MIDI"
+  },
   "controllers": {
     "breath": "Souffle",
     "expression": "Expression",

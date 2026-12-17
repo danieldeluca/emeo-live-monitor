@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import '../../i18n';
 import { History } from './History';
+import { pitchColorVar } from '../pitchColor';
 
 describe('History', () => {
   it('shows both naming systems for every note, with no toggle (FR-7 deviation)', async () => {
@@ -59,5 +60,30 @@ describe('History', () => {
 
     expect(await screen.findByText('E4')).toBeInTheDocument();
     expect(screen.queryByText('C4')).not.toBeInTheDocument();
+  });
+});
+
+describe('History — pitch-class colour', () => {
+  it('tags each row with its pitch-class colour, matching the graph', async () => {
+    render(
+      <History
+        notes={[
+          { note: 60, start: 0, end: 100 },      // C4
+          { note: 61, start: 20000, end: 20100 }, // C#4
+          { note: 72, start: 40000, end: null },  // C5
+        ]}
+        paused={false}
+        contentToken={0}
+      />,
+    );
+    await screen.findByText('C5');
+    const rows = screen.getAllByTestId('history-row'); // newest first
+    const colorOf = (el: HTMLElement) => el.style.getPropertyValue('--row-color');
+
+    // C5 and C4 share a pitch class, so they must share a colour...
+    expect(colorOf(rows[0])).toBe(`var(${pitchColorVar(72)})`);
+    expect(colorOf(rows[2])).toBe(colorOf(rows[0]));
+    // ...while the semitone between them does not.
+    expect(colorOf(rows[1])).not.toBe(colorOf(rows[0]));
   });
 });

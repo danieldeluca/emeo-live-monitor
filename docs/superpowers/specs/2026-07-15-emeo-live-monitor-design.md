@@ -501,3 +501,100 @@ tests, in CI, and as a `?diverge` demo without hardware.
 If a future EMEO or mode makes the controllers carry genuinely different meaning (e.g. Expression a
 shaped curve, Volume a master level), this display already surfaces it and separate *interpretation* can
 follow — driven by observed divergence, not assumed now.
+
+---
+
+## 16. Note colour by pitch class
+
+Until now every note block drew in a single colour (`--color-note`). Colour was carrying no
+information. It now carries pitch class: every C is one colour whatever the octave, every F♯ another.
+A repeated pitch becomes recognisable on sight, and a phrase acquires a stable colour signature that
+survives transposition of register.
+
+Note **length** is unchanged and already correct: `noteRect` derives block height from the shared time
+axis (`timeToY(start) − timeToY(end ?? now)`), so height *is* duration and a sounding note grows as it
+is held.
+
+### 16.1 Hue walks the circle of fifths
+
+The obvious mapping — twelve hues stepped 30° apart in chromatic order — fails measurably. It puts
+semitone neighbours side by side on the colour wheel, where they cannot be told apart: worst adjacent
+pair ΔE 5.5 under normal vision, against a floor of 15.
+
+Assigning hue by the **circle of fifths** instead fixes this without giving up the cyclic structure.
+Chromatic neighbours land ~210° apart, while notes a fifth apart stay adjacent — so the seven notes of
+a diatonic scale occupy one coherent arc of the wheel and accidentals read as intruders against it.
+That is both more legible and more musical than the chromatic wheel it replaces.
+
+Lightness alternates by pitch-class parity, giving adjacent semitones a second difference that does not
+depend on hue and therefore survives red-green colour blindness.
+
+### 16.2 Validation
+
+Values were generated in OKLCH and checked with the dataviz palette validator against this surface
+(`#0e1117`), not chosen by eye:
+
+| Check | Result |
+|---|---|
+| Lightness band | PASS — all 12 within L 0.48–0.67 |
+| Chroma floor | PASS — all 12 ≥ 0.10 |
+| Normal-vision separation | PASS — worst adjacent ΔE 25.7 |
+| CVD separation | WARN — worst adjacent ΔE 7.1 (6–8 band) |
+| Contrast vs surface | WARN — three slots below 3:1 |
+
+Both WARNs are legal only with secondary encoding, and this display already has two: **pitch maps to
+x-position** on the note lane, and the **history column names every note in text**. Colour here is a
+redundant channel, never the sole one — a player who cannot distinguish two hues loses nothing that
+position and the written name do not already supply. This is why twelve categorical colours are
+defensible here when they would not be on a bare chart.
+
+### 16.3 Where the colours live
+
+Twelve CSS custom properties, `--color-pc-0` … `--color-pc-11`, indexed by pitch class (0 = C). Canvas
+cannot read custom properties, so `readTokens` resolves them once into `StageTokens.pitchClasses`,
+exactly as §15 does for the breath series; `--color-note` remains the fallback for a token that will
+not resolve. `src/ui/pitchColor.ts` owns the mapping and stays UI-side — core never learns about
+colour.
+
+The history column wears the same colour as a left border, handed to CSS as a `--row-color` custom
+property so the stylesheet decides how to use it. Same rule as §15: one thing, one colour, everywhere
+it appears.
+
+---
+
+## 17. MIDI export
+
+§13 rules out persistence — no recording, no storage, not even `localStorage`. Export does not change
+that. The app already holds the last ~60s of notes and the breath rings in memory to draw them; export
+serialises **what is already there** and hands it straight to the browser as a download. Nothing is
+written anywhere without the player asking, and no storage layer exists.
+
+### 17.1 Ticks are milliseconds
+
+A Standard MIDI File must declare a tempo, but a practice session is free time. Assuming 120bpm would
+bake a grid into the file that the player never played to.
+
+Instead: division = **1000 ticks per quarter note**, tempo = **1,000,000µs per quarter note** (60bpm).
+One quarter note is one second, so **one tick is one millisecond** and wall-clock timing survives with
+no rounding beyond the nearest ms. The result is still an ordinary Type 0 SMF that any DAW reads.
+
+### 17.2 What is written
+
+- One track, channel 0, format 0.
+- Notes as note-on/note-off. `NoteBlock` carries no velocity — the app discards it, because on a wind
+  controller loudness comes from breath, not key strike — so a fixed velocity of 100 is written and the
+  dynamics live in the CC stream instead.
+- Breath as **CC2 only**. §12 confirmed the EMEO sends CC2/CC11/CC7 with identical values, so writing
+  all three would triple the file for no extra information.
+- Events sorted by time, and at equal timestamps ordered **note-off → cc → note-on**, so a legato
+  monophonic line never overlaps itself by a tick.
+- A note still sounding at export time is closed at that moment; an unterminated note-on would leave a
+  stuck note in any player.
+
+### 17.3 Verified against real tooling
+
+A 20.28s synthetic session exported as 34 note-on / 34 note-off (balanced), 2028 CC2 samples spanning
+the full 0–127 range, over the expected C-major phrase. The file was accepted and correctly parsed by
+an unrelated third-party consumer (the `skytnt/midi-composer` HF Space), which read both the notes and
+the CC2 breath stream and preserved the 60bpm tempo — an external check that the writer emits a
+genuinely conformant SMF, not merely one this codebase can read back.

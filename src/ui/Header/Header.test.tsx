@@ -18,6 +18,7 @@ function renderHeader(props: Partial<ComponentProps<typeof Header>> = {}) {
       paused={false}
       onTogglePause={noop}
       onClear={noop}
+      onExport={noop}
       {...props}
     />,
   );
@@ -44,7 +45,7 @@ describe('Header', () => {
       <Header
         state={{ status: 'connected', port: { id: 'a', name: 'EMEO' } }}
         onConnect={noop} onDisconnect={noop} onChoosePort={noop}
-        paused={false} onTogglePause={noop} onClear={noop}
+        paused={false} onTogglePause={noop} onClear={noop} onExport={noop}
       />,
     );
     expect(screen.getByRole('button', { name: 'Disconnect' })).toBeInTheDocument();
@@ -106,5 +107,14 @@ describe('Header', () => {
     const statusElement = screen.getByText('Not connected').closest('span');
     expect(statusElement).toHaveAttribute('aria-live', 'polite');
     expect(statusElement).toHaveAttribute('aria-atomic', 'true');
+  });
+});
+
+describe('Header — export', () => {
+  it('offers an export control and reports the click', async () => {
+    let exported = 0;
+    renderHeader({ onExport: () => { exported++; } });
+    await userEvent.click(screen.getByRole('button', { name: 'Export MIDI' }));
+    expect(exported).toBe(1);
   });
 });

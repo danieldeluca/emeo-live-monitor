@@ -1,5 +1,7 @@
 {
-  "app": { "title": "EMEO Live Monitor" },
+  "app": {
+    "title": "EMEO Live Monitor"
+  },
   "connection": {
     "connect": "Connect",
     "disconnect": "Disconnect",
@@ -23,8 +25,16 @@
     "outOf": "of {{max}}",
     "detecting": "Blow into the EMEO to detect the breath control"
   },
-  "notes": { "label": "Note", "now": "Now" },
-  "controls": { "pause": "Pause", "resume": "Resume", "clear": "Clear" },
+  "notes": {
+    "label": "Note",
+    "now": "Now"
+  },
+  "controls": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "clear": "Clear",
+    "export": "Export MIDI"
+  },
   "controllers": {
     "breath": "Breath",
     "expression": "Expression",

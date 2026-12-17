@@ -6,6 +6,24 @@
   --color-text: #e6ebf2;
   --color-text-muted: #8b97a8;
   --color-note: #4ea3ff;
+
+  /* Pitch-class palette (design §16). Hue walks the circle of fifths, so
+     chromatic neighbours sit ~210° apart on the wheel and a diatonic scale
+     occupies one coherent arc; lightness alternates by pitch-class parity to
+     keep adjacent semitones apart under red-green colour blindness.
+     Validated against this surface — see src/ui/pitchColor.ts. */
+  --color-pc-0: #3796f8;  /* C  */
+  --color-pc-1: #716701;  /* C# */
+  --color-pc-2: #b770dd;  /* D  */
+  --color-pc-3: #03734f;  /* D# */
+  --color-pc-4: #e85f76;  /* E  */
+  --color-pc-5: #0185a5;  /* F  */
+  --color-pc-6: #c88300;  /* F# */
+  --color-pc-7: #564bbb;  /* G  */
+  --color-pc-8: #69a826;  /* G# */
+  --color-pc-9: #9b2a79;  /* A  */
+  --color-pc-10: #00a9a6; /* A# */
+  --color-pc-11: #9f3b02; /* B  */
   --color-breath: #34d399;
   --color-expression: #eda100;
   --color-volume: #9085e9;

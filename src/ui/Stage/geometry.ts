@@ -1,3 +1,4 @@
+import { PITCH_CLASS_COLOR_VARS } from '../pitchColor';
 import { nowLineY, timeToY, type StageGeometry } from './timeToY';
 
 export interface NoteBlock {
@@ -14,7 +15,10 @@ export interface StageLayout {
 }
 
 export interface StageTokens {
+  /** Fallback note colour, used when a pitch-class token will not resolve. */
   note: string;
+  /** The twelve pitch-class colours, indexed by pitch class (0 = C). */
+  pitchClasses: readonly string[];
   breath: string;
   expression: string;
   volume: string;
@@ -64,8 +68,14 @@ export function noteRect(
  */
 export function readTokens(el: HTMLElement): StageTokens {
   const style = getComputedStyle(el);
+  const note = style.getPropertyValue('--color-note').trim();
   return {
-    note: style.getPropertyValue('--color-note').trim(),
+    note,
+    // A missing or empty custom property would otherwise set fillStyle to ''
+    // — which canvas ignores silently, leaving the previous colour in place.
+    pitchClasses: PITCH_CLASS_COLOR_VARS.map(
+      (name) => style.getPropertyValue(name).trim() || note,
+    ),
     breath: style.getPropertyValue('--color-breath').trim(),
     expression: style.getPropertyValue('--color-expression').trim(),
     volume: style.getPropertyValue('--color-volume').trim(),

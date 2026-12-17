@@ -1,4 +1,5 @@
 import { BreathRing } from '../../core/model/ringBuffer';
+import { pitchClass } from '../pitchColor';
 import {
   breathToX, meterFillHeight, noteRect,
   type NoteBlock, type StageLayout, type StageTokens,
@@ -138,10 +139,12 @@ function drawNotes(
   layout: StageLayout,
   tokens: StageTokens,
 ): void {
-  ctx.fillStyle = tokens.note;
+  // fillStyle is set per block rather than once for the loop: a note's colour
+  // is its pitch class (design §16), so C and C♯ differ even side by side.
   for (const block of notes) {
     const rect = noteRect(block, now, g, layout);
     if (rect.y > g.height) continue;
+    ctx.fillStyle = tokens.pitchClasses[pitchClass(block.note)] ?? tokens.note;
     ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
   }
 }

@@ -24,6 +24,9 @@
   left: 0;
   right: 0;
   padding: 0 var(--space-2);
+  /* Echoes the falling block's colour, so the list and the graph agree at a
+     glance. Purely redundant with the note name beside it. */
+  border-left: 3px solid var(--row-color, transparent);
 }
 
 .en {

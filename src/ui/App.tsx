@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next';
 import type { BreathSourceId } from '../core/midi/breathSource';
 import { browserEnvironment, type MidiEnvironment } from '../core/midi/access';
 import { createEmeoConnection, type ConnectionState } from '../core/midi/connection';
+import type { ExportBreath } from '../core/midi/writeMidi';
 import { BreathRing } from '../core/model/ringBuffer';
 import { attachConsoleLogger, isDebugEnabled } from '../debug/consoleLogger';
 import { startSynthetic } from '../dev/syntheticEmeo';
 import { createDivergenceTracker } from './breathDivergence';
+import { downloadMidi } from './exportSession';
 import { controllerLabel, seriesColorVar } from './controllerIdentity';
 import { Header } from './Header/Header';
 import { History } from './History/History';
@@ -196,6 +198,19 @@ export function App({ environment, synthetic = false }: AppProps) {
     setContentToken((token) => token + 1); // F2: force one repaint while paused.
   };
 
+  /**
+   * Serialise what is currently in memory — the ~60s note window and the
+   * primary breath ring — and hand it to the browser as a .mid file. Nothing
+   * is stored: this reads the live buffers and streams straight to a download,
+   * so design §13's no-persistence rule still holds.
+   */
+  const exportSession = () => {
+    const breath: ExportBreath[] = [];
+    // -Infinity: every sample still in the ring, not just the visible window.
+    series[0]?.ring.forEachSince(-Infinity, (t, value) => breath.push({ t, value }));
+    downloadMidi(notes, breath, performance.now());
+  };
+
   return (
     <div className={styles.app}>
       <Header
@@ -206,6 +221,7 @@ export function App({ environment, synthetic = false }: AppProps) {
         paused={paused}
         onTogglePause={() => setPaused((p) => !p)}
         onClear={clear}
+        onExport={exportSession}
       />
 
       {state.status === 'idle' && <p className={styles.hint}>{t('connection.hint')}</p>}

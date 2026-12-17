@@ -5,7 +5,7 @@ A browser app that connects to an **EMEO digital saxophone** over Web MIDI and s
 time axis. Notes fall like Guitar Hero; the breath curve scrolls beside them; each note's name rides
 alongside its block in both English (`A♯4`) and solfège (`La♯4`).
 
-![EMEO Live Monitor in motion: blue note blocks fall on a shared downward time axis toward the red now-line, the green breath curve scrolls in the left lane with a live value readout, and the right column lists each note in both English and solfège notation.](docs/demo.gif)
+![EMEO Live Monitor in motion: note blocks, each coloured by its pitch class, fall on a shared downward time axis toward the red now-line, the green breath curve scrolls in the left lane with a live value readout, and the right column lists each note in both English and solfège notation with a matching colour marker.](docs/demo.gif)
 
 *Live demo in synthetic mode — no hardware required; playing a real EMEO looks identical.*
 
@@ -112,6 +112,21 @@ With `?debug` on, every incoming MIDI message is logged and the detected breath 
   replaying the gap.
 - **Clear** — empties the stage for a fresh phrase. It does **not** disconnect, and it does **not** make
   you re-establish breath detection.
+- **Export MIDI** — downloads what is currently on screen (the last ~60 s of notes plus the breath curve
+  as CC2) as a standard `.mid` file, named like `emeo-2026-09-02-140509.mid`. Timing is kept to the
+  millisecond. Nothing is stored: the file is built from memory and handed straight to your browser.
+
+---
+
+## Note colours
+
+Each note is coloured by its **pitch class**: every C has one colour whatever the octave, every F♯
+another. A repeated pitch is easy to spot, and a phrase keeps a recognisable colour pattern. The same
+colour marks the note's block on the stage and its entry in the history column.
+
+Hues follow the **circle of fifths**, not the chromatic scale, so notes a semitone apart look clearly
+different while a diatonic scale stays in one family of colours. Colour is always backed up by
+something else: pitch also sets the block's horizontal position, and every note is named in text.
 
 ---
 
@@ -173,7 +188,7 @@ The `?debug` console tells you which one it picked.
 
 - **Vitest** with jsdom. Run `npm test` — the suite covers pitch naming, the ring buffer, the event bus,
   MIDI decoding, breath detection, the connection state machine, the synthetic instrument, the geometry
-  math, i18n, and the React components.
+  math, pitch-class colours, the MIDI file writer, i18n, and the React components.
 - `npm run build` also type-checks the whole project under TypeScript strict mode.
 
 ---
